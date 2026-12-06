@@ -28,7 +28,14 @@ jobs:
           tag="$TAG"
           version="${tag#v}"
           # The exact asset name the release job just attached (tom-<version>+<build>.dmg).
-          asset="$(curl -sfL -H 'Accept: application/vnd.github+json' \
+          # Authenticated with this workflow's own token: unauthenticated
+          # api.github.com calls from shared runner IPs hit the 60/hour
+          # limit, and curl -f then hands python an empty stdin (witnessed
+          # on the v0.2 dispatch — "Expecting value" out of json.load).
+          # Reading a public release needs no special token scope.
+          asset="$(curl -sfL \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
             "https://api.github.com/repos/$upstream/releases/tags/$tag" \
             | python3 -c 'import json,sys; print([a["name"] for a in json.load(sys.stdin)["assets"] if a["name"].endswith(".dmg")][0])')"
           build="${asset#tom-$version+}"; build="${build%.dmg}"
