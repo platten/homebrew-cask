@@ -22,6 +22,11 @@ jobs:
       - name: Generate the cask from the published release
         env:
           TAG: ${{ github.event.client_payload.tag }}
+          # The token through the secrets context, not the GITHUB_TOKEN env
+          # var: the current runner images no longer set that variable
+          # (witnessed — "unbound variable" under set -u on the v0.2
+          # re-dispatch), while checkout proves the context itself lives.
+          GH_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           upstream="platten/tom"
@@ -34,7 +39,7 @@ jobs:
           # on the v0.2 dispatch — "Expecting value" out of json.load).
           # Reading a public release needs no special token scope.
           asset="$(curl -sfL \
-            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Authorization: Bearer $GH_AUTH_TOKEN" \
             -H 'Accept: application/vnd.github+json' \
             "https://api.github.com/repos/$upstream/releases/tags/$tag" \
             | python3 -c 'import json,sys; print([a["name"] for a in json.load(sys.stdin)["assets"] if a["name"].endswith(".dmg")][0])')"
