@@ -1,6 +1,6 @@
 cask "tom" do
-  version "0.2"
-  sha256 "6208b3619881b62c436192b5afe42dcc9c4a6378157f7c229c895ba486584b1a"
+  version "0.3"
+  sha256 "9d3bf96f1378c693977b1d901cffe0b3ce74775ade6d770503930cc6d96e24ce"
 
   # The DMG name carries the app's build number (+3), which is not part of
   # #{version} — it is literal, and this file is regenerated per release.
